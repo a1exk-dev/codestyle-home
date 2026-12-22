@@ -9,18 +9,12 @@ The operator's workspace. Each repo in `repos.gitconfig` is a separate Git repo 
 
 ## Policies
 
-- The skills and the policies in the home's `docs/agents/` cover every repo, and no repo keeps a copy ([ADR-0009](docs/adr/0009-only-the-home-keeps-the-skills-and-policies.md)). When a skill names `docs/agents/<file>`, read that file in the home root, also while you work in a repo folder.
-- The Semver policy, `docs/agents/semver-policy.md`, covers the Core, the template, and the Language Plugins. It does not cover the home, which works on `main` only, through pull requests.
+- The skills and the policies in the home's `docs/agents/` cover every repo ([ADR-0009](docs/adr/0009-only-the-home-keeps-the-skills-and-policies.md)). When a skill names `docs/agents/<file>`, read that file in the home root, also while you work in a repo folder.
+- In each pull request into a repo's `develop` with a change that users can see, add a changelog item. On each `release/*` or `hotfix/*` branch, release the changelog before you open the pull request into `main`.
 
 ## Knowledge
 
 - Before you examine or change a repo, read the glossary and the ADRs that `docs/agents/domain.md` names for it, and `MEMORY.md` for the applicable entries. Obey these ADRs, because each ADR records a decision that the code does not show.
-
-## Workflow
-
-- Changelog: In each pull request into a repo's `develop` with a change that users can see, add its item under `## Unreleased` of that repo's `CHANGELOG.md` with the common-changelog Skill. On each `release/*` or `hotfix/*` branch, release the changelog as its version before you open the pull request into `main` ([ADR-0004](docs/adr/0004-public-0x-releases-cut-from-git-flow-branches.md)).
-- Auto-merge: The Auto-merge workflow of the home and of each repo turns on auto-merge for each pull request that the operator's login opens into the home's `main` or a repo's `develop`. GitHub merges it as one squash commit when its required checks pass, and deletes its branch within the hour. Do not merge such a pull request by hand. A pull request of another person waits for the operator's review.
-- Merge messages: A squash commit takes the pull request's title as its subject, so write the title as a commit header. Keep it, with ` (#<n>)`, within the `Header length` of the Commit policy, `docs/agents/commit-policy.md`. A back-merge into `develop` is always a merge commit: start its message with the line `<type>[(<scope>)]: merge <branch> into develop (#<n>)`.
 
 ## Checks
 
