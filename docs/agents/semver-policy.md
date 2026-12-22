@@ -4,7 +4,7 @@
 - Development branch: develop
 - Hotfix branches: on
 - Tag prefix: v
-- Development merge: merge commit
+- Development merge: squash
 - Production merge: merge commit
 - Finish mode: pull request
 - Tag and back-merge: Skill

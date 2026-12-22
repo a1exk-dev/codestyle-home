@@ -8,6 +8,14 @@
 # Each `boilerplate` key of the template names one file that every
 # Language Plugin keeps as the template has it, which scripts/drift.sh
 # compares in each plugin clone.
+#
+# The [home] section is this repo. Only scripts/protect.sh reads it, and its
+# `check` keys are all the required checks of the home's `main`.
+[home]
+	github = a1exk-dev/codestyle-home
+	check = tests
+	check = typos
+
 [repo "codestyle.nvim"]
 	github = a1exk-dev/codestyle.nvim
 
@@ -19,6 +27,7 @@
 	boilerplate = .github/workflows/canary.yml
 	boilerplate = .github/workflows/release.yml
 	boilerplate = .github/workflows/auto-merge.yml
+	boilerplate = .github/workflows/source-branch.yml
 	boilerplate = .github/scripts/release.sh
 	boilerplate = test/run.lua
 	boilerplate = test/deps.lua
