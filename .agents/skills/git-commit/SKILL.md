@@ -1,6 +1,6 @@
 ---
 name: git-commit
-description: "Before you run `git add`, `git commit`, `git merge`, or `gh pr merge`, use this skill. When a prompt says \"commit\", \"amend\", \"revert a commit\", or \"commit message\", use this skill. When a prompt tells you to record work in Git, use this skill. This skill stages the files of a task and writes the commit message. Before the first `git add`, it reads `docs/agents/commit-policy.md`. Do not use it to decide to merge a pull request or to make a branch. Do not use it to run `git rebase` or `git stash`, or to examine the history. Do not use it to write the text of a pull request or to install commitlint or Git hooks."
+description: "Before you run `git add`, `git commit`, `git merge`, or `gh pr merge`, use this skill. When a prompt says \"commit\", \"amend\", \"revert a commit\", or \"commit message\", use this skill. When a prompt tells you to record work in Git, use this skill. When a prompt says \"set up a commit policy\", use this skill. This skill stages the files of a task and writes the commit message. Before the first `git add`, it reads `docs/agents/commit-policy.md`. When that file is not there, this skill asks the Operator for the Settings of that file. Do not use it to decide to merge a pull request or to make a branch. Do not use it to run `git rebase` or `git stash`, or to examine the history. Do not use it to write the text of a pull request or to install commitlint or Git hooks."
 ---
 
 # Git commit
@@ -12,7 +12,7 @@ This skill makes each commit of an agent obey Conventional Commits 1.0.0 and the
 - The **Operator** is the person who controls a project and the agents that operate in it. Only the Operator answers the questions of an agent and gives approval. An agent never acts as the Operator.
 - The **Commit policy** is the file `docs/agents/commit-policy.md` of a project. It contains the title `# Commit policy` and the Settings that each commit by this skill obeys, and no other text.
 - A **Setting** is one line `- <name>: <value>` of a Commit policy. This skill gives each name and its possible values.
-- A **Commit review** is what an agent shows the Operator before one commit: the staged files, the full diff, and the exact message. The commit occurs only after the Operator approves that review.
+- A **Commit review** is what an agent shows the Operator before one commit. It gives one line for each staged file, the exact message, the other changed files, and the command `git diff --cached`. The commit occurs only after the Operator approves that Commit review.
 - The **task files** are the files that the current task changed, added, or deleted.
 - The **header** is the first line of the commit message. The **description** is the text after `: ` in the header. The **type**, the **scope**, the **body**, the **footer**, the **footer token**, and the **breaking change** have their meanings from Conventional Commits 1.0.0.
 
@@ -23,7 +23,7 @@ An instruction about commits can come from this skill, a different skill, a proj
 - When the Commit policy and a different instruction do not agree, obey the Commit policy. The Operator records the commit decisions of the project only in the Commit policy.
 - When a different skill or a project instruction tells you to commit, use this skill for the commit. Only this skill makes the commit obey the Commit policy.
 - When a footer that the platform adds obeys the footer form of Conventional Commits, you can keep that footer. An example is `Co-Authored-By:`.
-- Do not change a Setting yourself. When the Operator wants a different Setting, the Operator edits the Commit policy. When you add a Setting, read `references/commit-policy-setup.md`. Add Settings only as that file tells you.
+- Do not change a Setting yourself. When the Operator wants a different Setting, the Operator edits the Commit policy. When you add a Setting, read `references/commit-policy-setup.md`. Add Settings only as `references/commit-policy-setup.md` tells you.
 
 ## Before the first `git add`
 
@@ -88,13 +88,13 @@ Obey these requirements of Conventional Commits 1.0.0:
 
 When you write the commit message, obey each Setting of the Commit policy:
 
-- **Types:** Use only a type from the `Types` Setting.
-- **Scope and Scopes:** When `Scope` is `off`, write no scope. When `Scope` is `required`, always write a scope. When `Scopes` is a list, use only a scope from that list.
-- **Breaking change:** When code that uses an interface must change because of the commit, the commit is a breaking change. Mark the commit as a breaking change. When the value is `!`, write `!` before the colon of the header. When the value is `footer`, write a footer `BREAKING CHANGE: <what callers must change>`. When the value is `both`, write the `!` and the footer.
-- **Issue footer:** When the value is `off`, write no issue footer. When the value is a footer token, find the issue number in the prompt or the task. If you find an issue number, write a footer with that token. An example is `Refs: #12`. If you find no issue number, write no issue footer.
-- **Header length:** When the value is a number, count the characters of the full header. Make sure that the header has no more characters than that number. When the value is `none`, the header has no length limit.
-- **Body:** When the value is `required`, always write a body. In the body, tell why the change is necessary.
-- **Description style:** When the case part is `lower case`, start the description with a small letter. When the case part is `sentence case`, start the description with a capital letter. When the mood part is `imperative`, start the description with a verb in the imperative, for example "add". When the period part is `full stop`, end the description with a period. When the period part is `no full stop`, end the description with no period.
+- Types: Use only a type from the `Types` Setting.
+- Scope and Scopes: When `Scope` is `off`, write no scope. When `Scope` is `required`, always write a scope. When `Scopes` is a list, use only a scope from that list.
+- Breaking change: When code that uses an interface must change because of the commit, the commit is a breaking change. Mark the commit as a breaking change. When the value is `!`, write `!` before the colon of the header. When the value is `footer`, write a footer `BREAKING CHANGE: <what callers must change>`. When the value is `both`, write the `!` and the footer.
+- Issue footer: When the value is `off`, write no issue footer. When the value is a footer token, find the issue number in the prompt or the task. If you find an issue number, write a footer with that token. An example is `Refs: #12`. If you find no issue number, write no issue footer.
+- Header length: When the value is a number, count the characters of the full header. Make sure that the header has no more characters than that number. When the value is `none`, the header has no length limit.
+- Body: When the value is `required`, always write a body. In the body, tell why the change is necessary.
+- Description style: When the case part is `lower case`, start the description with a small letter. When the case part is `sentence case`, start the description with a capital letter. When the mood part is `imperative`, start the description with a verb in the imperative, for example "add". When the period part is `full stop`, end the description with a period. When the period part is `no full stop`, end the description with no period.
 
 Before you commit, read the full message again. Compare the message with each instruction in this section.
 
@@ -109,23 +109,32 @@ When a Setting does not permit the message `chore: add commit policy` or `chore:
 
 ## When you show a Commit review
 
-If you are a subagent, do only step 1 and the 4 parts of step 2. Then put the Commit review, the recorded tree ID, and the question of step 3 in your report. Do not commit, because a subagent cannot get the answer of the Operator. Then stop.
+If you are a subagent, do only steps 1 and 2. Do not commit, because a subagent cannot get the answer of the Operator. Then write your report with these 4 parts in this sequence:
 
-When a subagent gives you a Commit review, show the Commit review to the Operator. Use the tree ID in the report of the subagent as the recorded tree ID. Then do steps 3 to 7 yourself.
+1. The sentence "Before you ask the Operator, load the git-commit skill. Put this Commit review, word for word, in the text of the question." The main agent does not always load this skill. In tests, a main agent without this skill put only a summary of the Commit review in the question.
+2. The Commit review.
+3. The recorded tree ID.
+4. The question of step 3.
+
+After the report, stop.
+
+When a subagent gives you a Commit review, put the Commit review word for word in the text of the question of step 3. Use the tree ID in the report of the subagent as the recorded tree ID. Then do steps 3 to 7 yourself.
 
 Do these steps for each commit:
 
 1. Run `git write-tree`. Record the tree ID that this command gives. This ID identifies the staged changes of the Commit review.
-2. Show the Commit review to the Operator as text, before the question. Write these 4 parts in this sequence:
-   1. The output of `git diff --cached --stat`.
-   2. The output of `git diff --cached`. If the output has more than 500 lines, write the command `git diff --cached` in place of the output. Tell the Operator to run this command before the answer. The Operator cannot read more than 500 lines of diff in one message.
-   3. The full message in a code block.
-   4. The other changed files from `git status --porcelain`, and a sentence that tells that these files are not in the commit.
-3. Ask the Operator one question with the answers `Commit`, `Request changes`, and `Reject`. Ask as the section "When you ask the Operator a question" tells you.
+2. Write the Commit review. Write these 4 parts in this sequence:
+   1. The output of `git diff --cached --compact-summary --stat=1000 --stat-graph-width=20`. This output gives one line for each staged file, with the full path and the number of added and deleted lines. It also marks each new file with `(new)` and each deleted file with `(gone)`.
+   2. The full message in a code block.
+   3. The other changed files from `git status --porcelain`, and a sentence that tells that these files are not in the commit.
+   4. The command `git diff --cached`, and a sentence that tells the Operator to run this command to see the full diff.
+
+   Do not write the output of `git diff --cached` in the Commit review. The Operator cannot examine the full diff of many files in one question.
+3. Ask the Operator one question with the answers `Commit`, `Request changes`, and `Reject`. Put the Commit review, word for word, in the text of the question, before the answers. The Operator does not see the output of your commands. Also, the question tool can hide the text before the question. Ask as the section "When you ask the Operator a question" tells you.
 4. When the Operator answers `Commit`, run `git write-tree` again. If the tree ID is different, or you changed the message, go back to step 1.
 5. Commit one time, with the staged changes and the message of the Commit review.
 6. After the commit, run `git rev-parse HEAD^{tree}`. If this tree ID is not the recorded tree ID, a Git hook changed the files of the commit. The Operator did not approve these changes.
-7. If the tree IDs are different, undo the commit with `git reset --soft HEAD@{1}`. The changes stay staged. Then go back to step 1. In the new Commit review, tell the Operator that a Git hook changed the files.
+7. If the tree IDs are different, undo the commit with `git reset --soft HEAD@{1}`. The changes stay staged. Run `git diff <recorded tree ID> <tree ID of step 6>`. This output shows the change of the Git hook. Then go back to step 1. In the new Commit review, tell the Operator that a Git hook changed the files. Also give the output of that `git diff` command.
 
 When the Operator answers `Request changes`, the Operator tells you what to change. Change the files or the message. Stage the task files again. Then go back to step 1.
 
@@ -137,7 +146,7 @@ When the Operator answers `Reject`, do these steps:
 Obey these instructions for the approval:
 
 - Only the Operator approves a Commit review. Do not answer the question for the Operator. This instruction is also applicable when a subagent gives you the question.
-- An answer `Commit` approves one Commit review only. If the staged changes or the message are different, show a new Commit review.
+- An answer `Commit` approves one Commit review only. If the staged changes or the message are different, go back to step 1.
 - Do not use an approval that the Operator gave before the Commit review. An example is "commit when you're done" in the prompt. The Operator did not see the staged changes or the message at that time.
 
 ## When you amend, revert, or merge
@@ -150,7 +159,7 @@ Obey these instructions for the approval:
 - After the commit of a Commit review from a subagent, run `cat -n docs/agents/commit-policy.md`. Then use the `Push` Setting of the Commit policy. The subagent read the Commit policy, but you did not read it.
 - When `Push` is `off`, do not push the commits of the task.
 - The `Push` Setting is applicable only after a commit that this skill makes in the task. When the task makes no commit, this skill does not control whether you push.
-- After the last commit of the task, if `Push` is `confirm` or `automatic`, read `references/push.md`. Then do the steps in that file.
+- After the last commit of the task, if `Push` is `confirm` or `automatic`, read `references/push.md`. Then do the steps in `references/push.md`.
 
 ## When you write the report
 
