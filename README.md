@@ -35,7 +35,7 @@ scripts/drift.sh
 
 For each Language Plugin clone, it lists the boilerplate files that differ from the template clone: changed, missing, or extra. The boilerplate files are the `boilerplate = <path>` keys of the template's section in `repos.gitconfig`, one file per key. The report first names, with `not in codestyle-language-template.nvim`, each of these files that the template clone does not have. Add `--diff` to show each difference, and name plugins to report only those. Plugins may differ on purpose, so the report changes no file and does not fail on a difference. It fails only when the template is not cloned, its section has no `boilerplate` key, or an argument is wrong.
 
-## Protect the branches, turn on auto-merge and set the topics
+## Set the rulesets, merge settings and topics
 
 After a repo joins `repos.gitconfig`, run with your `gh` login:
 
@@ -43,7 +43,23 @@ After a repo joins `repos.gitconfig`, run with your `gh` login:
 scripts/protect.sh
 ```
 
-On each repo in `repos.gitconfig`, `main` and `develop` then require the five checks of Core ADR-0017, plus one check for each `check = <job name>` key in the repo's section, from GitHub Actions, also for admins. The template's section has `check = Template self-check`. The script owns every rule of branch protection: it turns off any other rule set by hand, such as required reviews or linear history. It also allows auto-merge and deletes the branch of a merged pull request on each repo. It sets the GitHub topics of each repo, because a template copies no settings: `neovim`, `neovim-plugin`, `lua`, `formatter` and `code-style`, and on each Language Plugin, `codestyle-<id>.nvim`, also `<id>`. These are the full set, so it removes any other topic. The script changes only a branch, settings or topics that differ, and names each branch, and each repo's settings and topics, `protected`, `set`, `up to date`, or `failed`. It exits non-zero when a branch failed, for example because the repo has no `develop` yet. It needs `jq`.
+It gives the home and each repo in `repos.gitconfig` the GitHub settings of [opencode-status-sidebar](https://github.com/a1exk-dev/opencode-status-sidebar) ([ADR-0010](docs/adr/0010-the-repos-take-their-github-settings-from-opencode-status-sidebar.md)). Each protected branch gets a ruleset of its name, which applies to all persons, also to admins:
+
+| Rule | `develop` | `main` | The home's `main` |
+| --- | --- | --- | --- |
+| Changes only by pull request | Yes | Yes | Yes |
+| Required approvals | 0 | 0 | 0 |
+| Required checks | The five of Core ADR-0017 and the repo's `check` keys | The same and `source-branch` | The `check` keys of `[home]` |
+| Merge methods | Squash, merge commit | Merge commit | Squash, merge commit |
+| Deletion and force push | Not permitted | Not permitted | Not permitted |
+
+Each `check = <job name>` key in a repo's section adds one required check, from GitHub Actions. The template's section has `check = Template self-check`. The script owns these rulesets: it turns off any other rule in them, and removes a classic branch protection. It leaves a ruleset with another name alone.
+
+On each repo it also allows auto-merge, squash merges and merge commits, turns off rebase merges, makes the pull request's title the subject of a squash commit, and deletes the branch of a merged pull request.
+
+It sets the GitHub topics of each repo but the home, because a template copies no settings: `neovim`, `neovim-plugin`, `lua`, `formatter` and `code-style`, and on each Language Plugin, `codestyle-<id>.nvim`, also `<id>`. These are the full set, so it removes any other topic.
+
+The script changes only a branch, settings or topics that differ, and names each branch, and each repo's settings and topics, `protected`, `set`, `up to date`, or `failed`. It exits non-zero when one failed, for example because the repo has no `develop` yet. It needs `jq`.
 
 ## Agent setup
 
@@ -51,4 +67,4 @@ The home holds the agent setup for every repo: the skills in `.agents/skills/` a
 
 ## Change the home
 
-The home has one branch, `main`, with no versions or changelog. Open a pull request from a feature branch into `main`. CI runs each `tests/*_test.sh` and `typos`, and `main` requires both checks. The Auto-merge workflow turns on auto-merge for your own pull requests, so each one merges with a merge commit when both checks pass, and its branch is deleted within the hour. The pull requests of other people wait for your review.
+The home has one branch, `main`, with no versions or changelog. Open a pull request from a feature branch into `main`. CI runs each `tests/*_test.sh` and `typos`, and `main` requires both checks. The Auto-merge workflow turns on auto-merge for your own pull requests, so each one merges as one squash commit when both checks pass, and its branch is deleted within the hour. The pull requests of other people wait for your review.
