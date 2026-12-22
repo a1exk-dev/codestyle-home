@@ -1,5 +1,7 @@
 # Each repo keeps a copy of the commit, semver and changelog skills and their policies
 
+Superseded by [ADR-0009](0009-only-the-home-keeps-the-skills-and-policies.md): only the home keeps the skills and policies.
+
 Amends [ADR-0001](0001-codestyle-home-holds-every-codestyle-repo-and-replaces-the-sync.md), whose repos kept no copies of the skills or policies. The Core, the template and each `codestyle-<id>.nvim` repo now keep a copy of the three process skills, `git-commit`, `semver` and `common-changelog`, and of the policies they read: `docs/agents/commit-policy.md`, `semver-policy.md` and `changelog-policy.md`. An agent session that starts in one repo alone, or in the cloud, then commits, branches, versions and writes the changelog by the same rules as a session in the home (operator).
 
 ## Decision
