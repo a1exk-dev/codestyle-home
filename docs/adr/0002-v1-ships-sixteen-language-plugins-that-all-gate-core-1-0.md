@@ -1,6 +1,6 @@
 # v1 ships sixteen Language Plugins, and all of them gate Core 1.0
 
-Amended by [ADR-0011](0011-no-public-repo-keeps-the-research-corpus.md): no repo tests against Behaviour Records, so a Language Plugin's own tests are only hand-written cases. ADR-0011 does not say what replaces the records in the gate below.
+Amended by [ADR-0011](0011-no-public-repo-keeps-the-research-corpus.md): no public repo tests against Behaviour Records, so a Language Plugin's own tests are only hand-written cases. ADR-0011 does not say what replaces the records in the gate below.
 
 Core 1.0 is released only when each of these sixteen first-party Language Plugins passes its Behaviour Records: HTML, PHP, CSS, JavaScript, TypeScript, Twig, Blade, Vue, SCSS, XML, JSON, YAML, Markdown, EditorConfig, Shell Script and Makefile. General is not a Language Plugin. It ships with the Core as the reserved `general` id ([Core ADR-0003](https://github.com/a1exk-dev/codestyle.nvim/blob/develop/docs/adr/0003-own-option-shape-and-keys.md)). Every plugin is its own repo, made from one durable Language Plugin template repo that third parties use too. The Research Corpus languages that are left out are left out because nothing in Neovim lets us match PhpStorm for them ("Which Research Corpus languages ship in v1?", [codestyle.nvim#13](https://github.com/a1exk-dev/codestyle.nvim/issues/13)).
 
