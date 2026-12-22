@@ -12,10 +12,6 @@ The operator's workspace. Each repo in `repos.gitconfig` is a separate Git repo 
 - The skills and the policies in the home's `docs/agents/` cover every repo, and no repo keeps a copy ([ADR-0009](docs/adr/0009-only-the-home-keeps-the-skills-and-policies.md)). When a skill names `docs/agents/<file>`, read that file in the home root, also while you work in a repo folder.
 - The Semver policy, `docs/agents/semver-policy.md`, covers the Core, the template, and the Language Plugins. It does not cover the home, which works on `main` only, through pull requests.
 
-## Questions
-
-- When you must ask the operator a question, use the question tool. Ask one question, then wait for the answer before you ask the next question. Give concrete answer options, with the recommended option first. This rule replaces the question format of each Skill that asks questions in batches.
-
 ## Knowledge
 
 - Before you examine or change a repo, read the glossary and the ADRs that `docs/agents/domain.md` names for it, and `MEMORY.md` for the applicable entries. Obey these ADRs, because each ADR records a decision that the code does not show.
